@@ -1,0 +1,8 @@
+{
+  "name": "nim",
+  "description": "Skills for working in the Nim ecosystem: reading the Nim forum from an agent.",
+  "version": "0.1.0",
+  "author": { "name": "Pietro Peterlongo", "url": "https://github.com/pietroppeter" },
+  "homepage": "https://github.com/pietroppeter/skills",
+  "license": "MIT"
+}

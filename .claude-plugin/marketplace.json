@@ -17,6 +17,11 @@
       "name": "phone-first",
       "source": "./plugins/phone-first",
       "description": "Pietro works with Claude from his phone: assume it. Publishing pages as claude.ai artifacts he can read there."
+    },
+    {
+      "name": "nim",
+      "source": "./plugins/nim",
+      "description": "Skills for working in the Nim ecosystem: reading the Nim forum from an agent."
     }
   ]
 }
