@@ -14,7 +14,7 @@ Docs (built with [nimib](https://github.com/pietroppeter/nimib)): https://pietro
 | nimib | [nimib-theme](plugins/nimib/skills/nimib-theme/SKILL.md) | personal | Theme a nimib page so code blocks and outputs stay small, scroll inside their box and are highlighted, checked at phone width. |
 | nimib | [nimibook](plugins/nimib/skills/nimibook/SKILL.md) | draft | Create, build and publish nimibook books; `bookcheck.py` checks every chapter, the sidebar and prev/next links. |
 | nimib | [nimib-maintainer](plugins/nimib/skills/nimib-maintainer/SKILL.md) | draft | Maintain the nimib repos: releases, CI, README/docs sync, downstream checks, triage, the nimib-land move. |
-| nim | [read-nim-forum](plugins/nim/skills/read-nim-forum/SKILL.md) | personal | Read a Nim forum thread as Markdown through tomd (tomd.pietroppeter.xyz): the forum refuses automated clients. |
+| nim | [read-nim-forum](plugins/nim/skills/read-nim-forum/SKILL.md) | personal | Read a Nim forum thread as Markdown through tomd (tomd.pietroppeter.xyz): the forum's own pages are empty without JavaScript. |
 | phone-first | [publish-artifact](plugins/phone-first/skills/publish-artifact/SKILL.md) | personal | Publish any page we build as a claude.ai artifact: self-contained, phone check, republish to the same link. |
 | phone-first | [easy-review](plugins/phone-first/skills/easy-review/SKILL.md) | draft | Hand work back so it can be reviewed from the phone: PR and artifact links, release link with tag + notes to paste, phone-width screenshots. |
 

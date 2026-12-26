@@ -1,24 +1,24 @@
 ---
 name: read-nim-forum
-description: Use when you need to read a Nim forum thread (forum.nim-lang.org), which blocks automated clients; fetch it as Markdown through tomd.pietroppeter.xyz.
+description: Use when you need to read a Nim forum thread (forum.nim-lang.org), whose pages are empty without JavaScript; fetch it as Markdown through tomd.pietroppeter.xyz.
 metadata:
   status: personal
 ---
 
 # Read the Nim forum through tomd
 
-The Nim forum (forum.nim-lang.org) often refuses automated clients or times out (403, 522). Do not fetch it directly. Use tomd, Pietro's own app ([pietroppeter/tomd](https://github.com/pietroppeter/tomd)), which calls the forum's JSON API on its server and returns a whole thread as Markdown.
+A page of the Nim forum (forum.nim-lang.org) is an empty shell that JavaScript fills in, so fetching it gives 200 and no posts; at times the forum also refuses automated clients or times out (403, 522). Do not fetch it directly. Use tomd, Pietro's own app ([pietroppeter/tomd](https://github.com/pietroppeter/tomd)), which calls the forum's JSON API on its server and returns a whole thread as Markdown.
 
 ## How
 
 Put tomd's address in front of the thread's URL (the scheme of the thread's URL is optional):
 
 ```text
-https://tomd.pietroppeter.xyz/forum.nim-lang.org/t/12345
-https://tomd.pietroppeter.xyz/md?url=https://forum.nim-lang.org/t/12345
+https://tomd.pietroppeter.xyz/forum.nim-lang.org/t/14345
+https://tomd.pietroppeter.xyz/md?url=https://forum.nim-lang.org/t/14345
 ```
 
-Both give the same `text/markdown`. Fetch it with whatever the session has (`curl`, WebFetch). `GET https://tomd.pietroppeter.xyz/healthz` answers `ok` when tomd is up.
+Both give the same `text/markdown`. Fetch it with `curl` and read the file: a fetch tool that summarises can drop posts. A long thread takes a while the first time (81 posts: 14 seconds), so allow a minute. `GET https://tomd.pietroppeter.xyz/healthz` answers `ok` when tomd is up.
 
 ## What comes back
 
@@ -27,7 +27,7 @@ YAML front matter for the thread, then every post, first to last, as a YAML bloc
 ```markdown
 ---
 title: "Some thread"
-source: https://forum.nim-lang.org/t/12345
+source: https://forum.nim-lang.org/t/14345
 category: "Default"
 author: "alice"
 created_at: 2026-09-23T17:18:00Z
@@ -38,7 +38,7 @@ posts: 2
 ---
 post: 1
 id: 100
-url: https://forum.nim-lang.org/t/12345#100
+url: https://forum.nim-lang.org/t/14345#100
 author: "alice"
 created_at: 2026-09-23T17:18:00Z
 ...
@@ -48,7 +48,7 @@ First post.
 ---
 post: 2
 id: 101
-url: https://forum.nim-lang.org/t/12345#101
+url: https://forum.nim-lang.org/t/14345#101
 author: "bob"
 created_at: 2026-09-23T18:02:00Z
 reply_to: 1
@@ -59,10 +59,10 @@ reply_to_author: "alice"
 Reply.
 ```
 
-- A post that was edited also has `updated_at` and `edits`; one that was liked has `likes`; a reply has `reply_to` (a post number), `reply_to_id` and `reply_to_author`.
+- A post that was edited also has `updated_at` and `edits`; one that was liked has `likes`; a reply to a given post has `reply_to` (a post number), `reply_to_id` and `reply_to_author`; many answers do not say what they reply to.
 - Bodies may hold RST, headings or `---` lines of their own. To split posts, match a `---` line followed by a `post:` line, never a bare `---`.
 - When you quote or cite a post, give its `url` and `created_at`, and its `author`.
-- Check that the number of posts you read is the front matter's `posts`: the whole thread is there, long ones too.
+- Check that the number of posts you read is the front matter's `posts`: the whole thread is there, long ones too. `posts: 0` is a thread whose posts were removed, usually spam.
 
 ## When it does not answer
 

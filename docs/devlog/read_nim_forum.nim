@@ -18,8 +18,8 @@ nbText: """
 
 The [Nim forum](https://forum.nim-lang.org) is where Nim's people talk, so a project about Nim
 keeps needing to read a thread there: what was said about a library, how an announcement was
-received, what somebody asked. An agent that fetches a thread directly usually gets nothing: the
-forum refuses automated clients, or times out. The
+received, what somebody asked. An agent that fetches a thread directly gets nothing: the
+page is empty until JavaScript fills it in, and at times the forum refuses automated clients or times out. The
 [read-nim-forum skill](../index.html#read-nim-forum) says what to do instead: ask
 [tomd](https://github.com/pietroppeter/tomd), a small app of mine that runs at
 `tomd.pietroppeter.xyz`, calls the forum's own JSON API from its server and gives back a whole
@@ -36,7 +36,7 @@ new plugin, `nim`, for what is about the Nim ecosystem and not about nimib.
 
 ## What each rule is for
 
-- **Do not fetch the forum directly.** It fails, and trying costs a turn. It is also kinder to the
+- **Do not fetch the forum directly.** It gives an empty page or an error. Going through tomd is also kinder to the
   forum: tomd caches a thread for ten minutes and asks for it once.
 - **Both spellings of the address** (`/<url>` and `/md?url=<url>`): some fetch tools mangle a URL
   inside a path, and the query form survives them.
@@ -48,29 +48,37 @@ new plugin, `nim`, for what is about the Nim ecosystem and not about nimib.
 - **Compare the posts read with `posts` in the front matter.** The forum's API gives only the
   first and last ten posts of a long thread in full; tomd fills the gap, and the count is how a
   reader checks that it did.
+- **Fetch with `curl` and read the file.** A fetch tool that summarises a page can drop posts or
+  blend two people's words.
 - **A table of failures, each with what to do.** An agent follows a skill to the letter, so
   "it may fail" is not enough: a 502 means wait and try again, a blocked host means ask me to
   allow it, and neither means go to the forum directly.
 - **It only reads.** Nothing is posted to the forum by an agent: a post there is mine.
 
-## What was checked, and what was not
+## What was checked
 
-The skill was added on a day the forum itself was down, which tested the table of failures and
-not the happy path.
+Two days, one with the forum down and one with it up.
 
-| Request (25 December 2026, about 18:45 UTC) | Answer |
-|---|---|
-| `tomd.pietroppeter.xyz/healthz` | 200, `ok` |
-| `forum.nim-lang.org/t/14345`, directly | 522 |
-| `tomd.pietroppeter.xyz/forum.nim-lang.org/t/14345`, six tries over a few minutes, three threads | 502, `could not fetch ... posts.json?id=14345 -> 522` |
-| `tomd.pietroppeter.xyz/md?url=...` | the same 502 |
-| `tomd.pietroppeter.xyz/example.com/` and `/forum.nim-lang.org/search` | 400 |
+| Request | 25 December 2026, forum down | 26 December 2026, forum up |
+|---|---|---|
+| `forum.nim-lang.org/t/14345`, directly | 522 | 200, 1,256 bytes of HTML, none of the thread's text |
+| the same through tomd | 502, `could not fetch ... -> 522` | 200, the 3 posts |
+| the same as `/md?url=...` | 502 | the same bytes |
+| thread 14201, a long one | not tried | 200 in 14 seconds, 81 posts of 81, numbered 1 to 81 |
+| thread 12345 | 502 | 200, `posts: 0` |
+| thread 99999999 | not tried | 404 |
+| `tomd.pietroppeter.xyz/example.com/`, `/forum.nim-lang.org/search` | 400 | not tried |
 
-So tomd was up, said plainly that the forum had not answered, and refused what is not a thread.
-The shape of a thread (the front matter, the fields of a post, `...` closing each block) is
-taken from tomd's README and was not seen on a real thread that day; the 404, 429 and the rate
-limit are read from tomd's source (`src/tomd.nim`) and its README, not provoked. The row for the
-502 is in the skill because of this day.
+The day it was down gave the skill its row for the 502. The day it was up corrected three things:
+
+- **Why not directly.** The page answers, but it is an empty shell that JavaScript fills in. An
+  agent that sees a 200 and no posts may report an empty thread, which is worse than an error.
+- **`posts: 0`** is a real answer: thread 12345, an easy number to type as an example, has none
+  left, and the forum marks its author as a spammer. The skill's example is now a thread that has some.
+- **Most posts do not say what they reply to**: 21 of the 81 do, so a missing `reply_to` means
+  nothing.
+
+The 429 and 503 are read from tomd's source and were not provoked.
 
 ## How it will be tested
 
